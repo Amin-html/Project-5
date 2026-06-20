@@ -1,0 +1,88 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}Фильмы — CinemaHub{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom:20px; font-size:28px;">🎬 Каталог</h1>
+
+<!-- Поиск -->
+<form method="GET" style="margin-bottom:20px; display:flex; gap:10px;">
+    <input type="text" name="q" value="{{ query }}"
+        placeholder="Поиск фильмов..."
+        style="padding:10px; border-radius:6px; border:1px solid #333;
+               background:#1a1a1a; color:white; width:300px; font-size:15px;">
+    {% if current_genre %}<input type="hidden" name="genre" value="{{ current_genre }}">{% endif %}
+    {% if current_type %}<input type="hidden" name="type" value="{{ current_type }}">{% endif %}
+    <button type="submit" style="padding:10px 20px; background:#e50914;
+        color:white; border:none; border-radius:6px; cursor:pointer;">🔍 Найти</button>
+</form>
+
+<!-- Фильтр фильм/сериал -->
+<div style="margin-bottom:15px; display:flex; gap:10px;">
+    <a href="/movies/{% if current_genre %}?genre={{ current_genre }}{% endif %}" style="
+        padding:8px 18px; border-radius:20px; text-decoration:none;
+        {% if not current_type %}background:#e50914; color:white;
+        {% else %}background:#222; color:#aaa;{% endif %}">Всё</a>
+    <a href="?type=movie{% if current_genre %}&genre={{ current_genre }}{% endif %}" style="
+        padding:8px 18px; border-radius:20px; text-decoration:none;
+        {% if current_type == 'movie' %}background:#e50914; color:white;
+        {% else %}background:#222; color:#aaa;{% endif %}">🎬 Фильмы</a>
+    <a href="?type=series{% if current_genre %}&genre={{ current_genre }}{% endif %}" style="
+        padding:8px 18px; border-radius:20px; text-decoration:none;
+        {% if current_type == 'series' %}background:#e50914; color:white;
+        {% else %}background:#222; color:#aaa;{% endif %}">📺 Сериалы</a>
+</div>
+
+<!-- Фильтр по жанрам -->
+<div style="margin-bottom:25px; display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="/movies/{% if current_type %}?type={{ current_type }}{% endif %}" style="
+        padding:7px 15px; border-radius:20px; text-decoration:none;
+        {% if not current_genre %}background:#333; color:white;
+        {% else %}background:#1a1a1a; color:#aaa;{% endif %}">Все жанры</a>
+    {% for genre in genres %}
+    <a href="?genre={{ genre.slug }}{% if current_type %}&type={{ current_type }}{% endif %}" style="
+        padding:7px 15px; border-radius:20px; text-decoration:none;
+        {% if current_genre == genre.slug %}background:#333; color:white;
+        {% else %}background:#1a1a1a; color:#aaa;{% endif %}">{{ genre.name }}</a>
+    {% endfor %}
+</div>
+
+<!-- Сетка фильмов -->
+<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:20px;">
+    {% for movie in movies %}
+    <a href="/movies/{{ movie.pk }}/" style="text-decoration:none; color:white;">
+        <div style="background:#1a1a1a; border-radius:8px; overflow:hidden;
+            transition:transform 0.2s;"
+            onmouseover="this.style.transform='scale(1.03)'"
+            onmouseout="this.style.transform='scale(1)'">
+
+            <!-- Постер -->
+            {% if movie.poster %}
+                <img src="{{ movie.poster.url }}"
+                    style="width:100%; height:280px; object-fit:cover;">
+            {% else %}
+                <div style="height:280px; background:#222; display:flex;
+                    align-items:center; justify-content:center; font-size:60px;">
+                    {% if movie.type == 'movie' %}🎬{% else %}📺{% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Инфо -->
+            <div style="padding:12px;">
+                <!-- Премиум бейдж -->
+                {% if movie.is_premium %}
+                    <span style="background:#f59e0b; color:#000; font-size:11px;
+                        padding:2px 8px; border-radius:10px; font-weight:bold;">
+                        👑 PREMIUM
+                    </span>
+                {% endif %}
+                <h3 style="font-size:15px; margin:8px 0 5px;">{{ movie.title }}</h3>
+                <p style="color:#aaa; font-size:13px;">
+                    {{ movie.genre.name }} • {{ movie.year }}
+                </p>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

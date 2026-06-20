@@ -1,0 +1,137 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}{{ movie.title }} — CinemaHub{% endblock %}
+
+{% block content %}
+<a href="/movies/" style="color:#e50914; text-decoration:none;">← Все фильмы</a>
+<br><br>
+
+<div style="display:grid; grid-template-columns:300px 1fr; gap:30px; max-width:1000px;">
+
+    <!-- Постер -->
+    <div>
+        {% if movie.poster %}
+            <img src="{{ movie.poster.url }}"
+                style="width:100%; border-radius:10px;">
+        {% else %}
+            <div style="height:400px; background:#222; border-radius:10px;
+                display:flex; align-items:center; justify-content:center; font-size:80px;">
+                🎬
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Информация -->
+    <div>
+        <!-- Премиум бейдж -->
+        {% if movie.is_premium %}
+            <span style="background:#f59e0b; color:#000; font-size:13px;
+                padding:4px 12px; border-radius:10px; font-weight:bold;">
+                👑 PREMIUM
+            </span>
+            <br><br>
+        {% endif %}
+
+        <h1 style="font-size:32px; margin-bottom:10px;">{{ movie.title }}</h1>
+
+        <p style="color:#aaa; margin-bottom:5px;">
+            🎭 {{ movie.genre.name }} •
+            📅 {{ movie.year }} •
+            🎬 {{ movie.get_type_display }}
+        </p>
+        <p style="color:#aaa; margin-bottom:15px;">
+            🎥 Режиссёр: {{ movie.director }}
+        </p>
+
+        <!-- Рейтинг -->
+        {% if avg_rating %}
+            <p style="font-size:22px; margin-bottom:15px;">
+                ⭐ {{ avg_rating }}/10
+                <span style="color:#aaa; font-size:14px;">
+                    ({{ reviews|length }} отзывов)
+                </span>
+            </p>
+        {% endif %}
+
+        <p style="color:#ccc; line-height:1.7; margin-bottom:20px;">
+            {{ movie.description }}
+        </p>
+
+        <!-- Трейлер или заглушка -->
+        {% if movie.trailer_url %}
+            <a href="{{ movie.trailer_url }}" target="_blank" style="
+                display:inline-block; padding:12px 25px;
+                background:#e50914; color:white;
+                border-radius:8px; text-decoration:none; font-size:16px;
+                margin-bottom:20px;">
+                ▶ Смотреть трейлер
+            </a>
+        {% endif %}
+
+        <!-- Кнопка смотреть — только для подписчиков -->
+        {% if movie.is_premium %}
+            {% if has_subscription %}
+                <p style="color:#4ade80; font-size:16px;">✓ У тебя есть подписка — смотри!</p>
+            {% else %}
+                <div style="background:#1a1a1a; padding:15px; border-radius:8px;
+                    border:1px solid #e50914;">
+                    <p style="margin-bottom:10px;">👑 Этот контент только для подписчиков</p>
+                    <a href="/subscriptions/" style="
+                        display:inline-block; padding:10px 20px;
+                        background:#e50914; color:white;
+                        border-radius:6px; text-decoration:none;">
+                        Оформить подписку
+                    </a>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<!-- Эпизоды для сериалов -->
+{% if movie.type == 'series' %}
+<div style="margin-top:30px; max-width:700px;">
+    <h2 style="margin-bottom:15px;">📺 Эпизоды</h2>
+    {% regroup movie.episodes.all by season as seasons %}
+    {% for season in seasons %}
+        <h3 style="color:#e50914; margin:15px 0 10px;">Сезон {{ season.grouper }}</h3>
+        {% for ep in season.list %}
+        <div style="background:#1a1a1a; padding:12px 15px; border-radius:6px;
+            margin-bottom:8px; display:flex; justify-content:space-between;">
+            <span>{{ ep.episode }}. {{ ep.title }}</span>
+            <span style="color:#aaa;">{{ ep.duration }} мин</span>
+        </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Отзывы -->
+<div style="margin-top:30px; max-width:700px;">
+    <h2 style="margin-bottom:15px;">💬 Отзывы</h2>
+
+    {% if user.is_authenticated %}
+        <a href="/reviews/add/{{ movie.pk }}/" style="
+            display:inline-block; margin-bottom:20px;
+            padding:10px 20px; background:#333;
+            color:white; border-radius:6px; text-decoration:none;">
+            ✏️ Написать отзыв
+        </a>
+    {% endif %}
+
+    {% for review in reviews %}
+    <div style="background:#1a1a1a; padding:15px; border-radius:8px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="font-weight:bold;">{{ review.user.username }}</span>
+            <span style="color:#f59e0b;">⭐ {{ review.rating }}/10</span>
+        </div>
+        <p style="color:#ccc;">{{ review.text }}</p>
+        <p style="color:#555; font-size:12px; margin-top:8px;">
+            {{ review.created_at|date:"d.m.Y" }}
+        </p>
+    </div>
+    {% empty %}
+        <p style="color:#aaa;">Пока нет отзывов — будь первым!</p>
+    {% endfor %}
+</div>
+{% endblock %}
