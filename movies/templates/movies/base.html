@@ -39,12 +39,12 @@
 </head>
 <body>
     <nav>
-        <a class="logo" href="/movies/">CINEMAHUB</a>
+        <a class="logo" href="/movies">CINEMAHUB</a>
         <div class="nav-links">
-            <a href="/movies/">Фильмы</a>
-            <a href="/movies/?type=series">Сериалы</a>
+            <a href="/movies">Фильмы</a>
+            <a href="/movies?type=series">Сериалы</a>
             {% if user.is_authenticated %}
-                <a href="/subscriptions/" class="btn-sub">👑 Подписка</a>
+                <a href="/subscriptions" class="btn-sub">👑 Подписка</a>
                 <span style="color:#aaa; margin-left:20px;">{{ user.username }}</span>
                 <a href="/accounts/logout/" style="margin-left:10px; color:#e74c3c;">Выйти</a>
             {% else %}

@@ -25,8 +25,8 @@ urlpatterns = [
     # Главная страница → редирект на каталог
     path('', lambda request: redirect('movie_list')),
     path('movies/', include('movies.urls')),
-#     path('subscriptions/', include('subscriptions.urls')),
-#     path('reviews/', include('reviews.urls')),
-#     path('accounts/', include('accounts.urls')),
+    path('subscriptions/', include('subscriptions.urls')),
+    path('reviews/', include('reviews.urls')),
+    path('accounts/', include('accounts.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 # static() — позволяет Django отдавать медиафайлы в режиме разработки

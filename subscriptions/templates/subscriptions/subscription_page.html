@@ -1,0 +1,87 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}Подписка — CinemaHub{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom:10px;">👑 Подписка CinemaHub</h1>
+<p style="color:#aaa; margin-bottom:30px;">Получи доступ ко всем фильмам и сериалам</p>
+
+{% if subscription and subscription.is_active %}
+    <!-- Активная подписка -->
+    <div style="background:#1a1a1a; padding:25px; border-radius:10px;
+        max-width:500px; border:1px solid #4ade80;">
+        <p style="color:#4ade80; font-size:20px; font-weight:bold; margin-bottom:10px;">
+            ✅ Подписка активна!
+        </p>
+        <p style="color:#aaa;">Действует до: <b style="color:white;">{{ subscription.end_date }}</b></p>
+        <p style="color:#aaa; margin-top:10px;">Наслаждайся всеми фильмами! 🎬</p>
+        <a href="/movies/" style="display:inline-block; margin-top:15px;
+            padding:10px 20px; background:#e50914; color:white;
+            border-radius:6px; text-decoration:none;">Смотреть фильмы</a>
+    </div>
+{% else %}
+    <!-- Выбор тарифа -->
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px; max-width:800px;">
+
+        <!-- 1 месяц -->
+        <div style="background:#1a1a1a; padding:25px; border-radius:10px;
+            border:1px solid #333; text-align:center;">
+            <h2 style="margin-bottom:10px;">1 месяц</h2>
+            <p style="font-size:32px; font-weight:bold; color:#e50914; margin-bottom:15px;">
+                299 сом
+            </p>
+            <form method="POST" action="/subscriptions/activate/">
+                {% csrf_token %}
+                <input type="hidden" name="months" value="1">
+                <button type="submit" style="width:100%; padding:12px;
+                    background:#e50914; color:white; border:none;
+                    border-radius:6px; cursor:pointer; font-size:15px;">
+                    Подписаться
+                </button>
+            </form>
+        </div>
+
+        <!-- 3 месяца -->
+        <div style="background:#1a1a1a; padding:25px; border-radius:10px;
+            border:2px solid #e50914; text-align:center; position:relative;">
+            <span style="position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+                background:#e50914; color:white; padding:3px 12px;
+                border-radius:10px; font-size:12px;">ВЫГОДНО</span>
+            <h2 style="margin-bottom:10px;">3 месяца</h2>
+            <p style="font-size:32px; font-weight:bold; color:#e50914; margin-bottom:5px;">
+                699 сом
+            </p>
+            <p style="color:#4ade80; font-size:13px; margin-bottom:15px;">Экономия 198 сом</p>
+            <form method="POST" action="/subscriptions/activate/">
+                {% csrf_token %}
+                <input type="hidden" name="months" value="3">
+                <button type="submit" style="width:100%; padding:12px;
+                    background:#e50914; color:white; border:none;
+                    border-radius:6px; cursor:pointer; font-size:15px;">
+                    Подписаться
+                </button>
+            </form>
+        </div>
+
+        <!-- 12 месяцев -->
+        <div style="background:#1a1a1a; padding:25px; border-radius:10px;
+            border:1px solid #333; text-align:center;">
+            <h2 style="margin-bottom:10px;">12 месяцев</h2>
+            <p style="font-size:32px; font-weight:bold; color:#e50914; margin-bottom:5px;">
+                1990 сом
+            </p>
+            <p style="color:#4ade80; font-size:13px; margin-bottom:15px;">Экономия 598 сом</p>
+            <form method="POST" action="/subscriptions/activate/">
+                {% csrf_token %}
+                <input type="hidden" name="months" value="12">
+                <button type="submit" style="width:100%; padding:12px;
+                    background:#e50914; color:white; border:none;
+                    border-radius:6px; cursor:pointer; font-size:15px;">
+                    Подписаться
+                </button>
+            </form>
+        </div>
+
+    </div>
+{% endif %}
+{% endblock %}
