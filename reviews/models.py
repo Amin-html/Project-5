@@ -9,7 +9,7 @@ class Review(models.Model):
     rating = models.IntegerField()   # 1-10
     text = models.TextField()
     # auto_now_add=True — дата ставится автоматически при создании
-    created_at = models.DateTimeField(auto_created=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         # Уникальная пара — один пользователь не может оставить

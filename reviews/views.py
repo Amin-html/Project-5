@@ -6,14 +6,17 @@ from movies.models import Movie
 @login_required
 def review_add(request, movie_pk):
     movie = get_object_or_404(Movie, pk=movie_pk)
+
     # Проверяем не оставлял ли уже отзыв
     existing = Review.objects.filter(
         user=request.user,
         movie=movie
     ).first()
+
     if request.method == 'POST':
-        rating = request.POST.get('rating', 5)
+        rating = int(request.POST.get('rating', 5))
         text = request.POST.get('text', '')
+
         if existing:
             # Обновляем существующий отзыв
             existing.rating = rating
@@ -27,10 +30,10 @@ def review_add(request, movie_pk):
                 rating=rating,
                 text=text
             )
+
         return redirect('movie_detail', pk=movie_pk)
-    return render(request, 'reviews/reviews_add.html', {
+
+    return render(request, 'reviews/review_add.html', {
         'movie': movie,
         'existing': existing,
     })
-
-# Create your views here.
